@@ -200,6 +200,8 @@ UPROGS=\
 
 ifeq ($(LAB),syscall)
 UPROGS += \
+	$U/_trace\
+	$U/_sysinfotest\
 	$U/_attack\
 	$U/_attacktest\
 	$U/_secret
@@ -270,6 +272,12 @@ endif
 UEXTRA=
 ifeq ($(LAB),util)
 	UEXTRA += user/xargstest.sh
+UPROGS += \
+	$U/_sleep\
+	$U/_pingpong\
+	$U/_primes\
+	$U/_find\
+	$U/_xargs
 endif
 
 
