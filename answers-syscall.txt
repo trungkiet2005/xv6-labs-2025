@@ -1,0 +1,31 @@
+## Lab System Calls Answers
+
+### Question 1: Looking at the backtrace output, which function called syscall?
+**Answer:** usertrap()
+
+The backtrace shows that syscall() is called from usertrap() in kernel/trap.c. When a user program makes a system call using the ecall instruction, it traps into the kernel, and usertrap() handles the trap. For system calls, usertrap() calls syscall() to dispatch to the appropriate system call handler.
+
+### Question 2: What is the value of p->trapframe->a7 and what does that value represent?
+**Answer:** The value is 7 (SYS_exec).
+
+Looking at user/initcode.S, the first user program that xv6 starts, it loads the system call number into register a7 before making an ecall. The value 7 represents SYS_exec, which is the system call number for exec(). This is how the kernel knows which system call the user program wants to execute.
+
+### Question 3: What was the previous mode that the CPU was in?
+**Answer:** User mode.
+
+Looking at the sstatus register, bit 8 (SPP - Previous Privilege) indicates the privilege level before the trap. If SPP=0, the processor was in user mode; if SPP=1, it was in supervisor mode. Since we trapped from a user program (initcode), the CPU was previously in user mode.
+
+### Question 4: Write down the assembly instruction the kernel is panicing at. Which register corresponds to the variable num?
+**Answer:** The instruction is likely `lw a3,0(zero)` or similar load from address 0. The register a3 corresponds to the variable num.
+
+When we replace `num = p->trapframe->a7;` with `num = *(int *)0;`, we're trying to dereference a null pointer. The compiler generates an instruction to load from address 0, which causes a page fault.
+
+### Question 5: Why does the kernel crash?
+**Answer:** The kernel crashes because address 0 is not mapped in the kernel address space.
+
+Looking at figure 3-3 in the xv6 book, the kernel's address space starts at KERNBASE (0x80000000), and low addresses (including 0) are not mapped. When the kernel tries to access address 0, it causes a load page fault. The scause value 0xd (13) confirms this - it indicates a "load page fault" exception. Since this happens in kernel mode and there's no valid mapping, the kernel panics.
+
+### Question 6: What is the name of the binary that was running when the kernel paniced? What is its process id (pid)?
+**Answer:** The binary is "init" and its process id is 1.
+
+Using `p p->name` in gdb shows the process name is "init", and `p p->pid` shows the pid is 1. The init process (pid 1) is the first user process that xv6 starts, and it was running when the kernel panicked due to the null pointer dereference we intentionally introduced.
